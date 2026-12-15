@@ -167,6 +167,7 @@ function App() {
           element={
             <ProductDetail
               reviews={reviews}
+              currentUser={currentUser}
               onAddToCart={addToCart}
               onAddReview={addReview}
             />

@@ -3,7 +3,7 @@ import { useProduct } from '../../hooks/useProduct.js';
 import { useState } from 'react';
 // Material UI
 import { Rating } from '@mui/material';
-import type { Product, Review } from '../../data/products.js';
+import type { Product, Review, User } from '../../data/products.js';
 import Spinner from '../../components/Spinner.js';
 import ErrorMessage from '../../components/ErrorMessage.js';
 
@@ -11,12 +11,14 @@ import { formatPrice } from '../../utils/formatPrice.js';
 
 interface ProductDetailProps {
   reviews: Record<number, Review[]>;
+  currentUser: User | null;
   onAddToCart: (product: Product) => void;
   onAddReview: (productId: Product['id'], review: Review) => void;
 }
 
 export default function ProductDetail({
   reviews,
+  currentUser,
   onAddToCart,
   onAddReview,
 }: ProductDetailProps) {
@@ -41,7 +43,7 @@ export default function ProductDetail({
     }
     setError('');
     const review: Review = {
-      name: 'user',
+      name: currentUser?.name ?? 'Guest',
       rating: newRating,
       comment: newComment,
     };
