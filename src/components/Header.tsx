@@ -1,4 +1,6 @@
+import { useState, useEffect, useRef } from 'react';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import LogoutIcon from '@mui/icons-material/Logout';
 import { Link } from 'react-router-dom';
 import type { User } from '../data/products.js';
 
@@ -13,57 +15,104 @@ export default function Header({
   currentUser,
   onLogout,
 }: HeaderProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // اقفل القايمة لو دوست بره أو ضغطت Escape
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setMenuOpen(false);
+    }
+    document.addEventListener('mousedown', handleClick);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, []);
   return (
-    <div>
-      <header className="flex justify-between items-center bg-blue-600 px-5 py-4 ">
-        <Link to="/" className="text-white text-xl font-semibold no-underline">
-          My Shop
+    <header className="sticky top-0 z-50 border-b border-gray-200/60 bg-white/80 backdrop-blur-md">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+        {/* Logo */}
+        <Link
+          to="/"
+          className="text-xl font-bold tracking-tight text-gray-900 no-underline"
+        >
+          My<span className="text-blue-600">Shop</span>
         </Link>
 
-        {/* icon cart + icon login + icon signup*/}
-        <div className="right-side flex items-center gap-8">
-          <Link to="/cart" className="relative text-white">
+        {/* Right side: cart + user / auth buttons */}
+        <div className="flex items-center gap-4">
+          {/* Cart */}
+          <Link
+            to="/cart"
+            aria-label="Cart"
+            className="relative rounded-full p-2 text-gray-700 transition hover:bg-gray-100"
+          >
             <ShoppingCartIcon />
             {cartItemCount > 0 && (
-              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex justify-center items-center">
+              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1 text-xs font-semibold text-white">
                 {cartItemCount}
               </span>
             )}
           </Link>
-
           {currentUser ? (
-            <div className="flex items-center gap-3 bg-white/10 hover:bg-white/20 transition-colors rounded-full pl-1 pr-4 py-1">
-              <div className="w-8 h-8 rounded-full bg-linear-to-br from-blue-400 to-cyan-500 flex items-center justify-center text-white text-sm font-bold">
-                {currentUser.name.charAt(0).toUpperCase()}
-              </div>
-              <span className="text-white text-sm font-medium">
-                {currentUser.name}
-              </span>
+            <div className="relative" ref={menuRef}>
               <button
-                onClick={onLogout}
-                className="text-white/70 hover:text-white text-xs ml-2 transition-colors cursor-pointer"
+                onClick={() => setMenuOpen((open) => !open)}
+                aria-label="User menu"
+                aria-expanded={menuOpen}
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-cyan-500 text-sm font-bold text-white shadow-sm ring-2 ring-white transition hover:shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/30"
               >
-                Logout
+                {currentUser.name.charAt(0).toUpperCase()}
               </button>
+
+              {menuOpen && (
+                <div className="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xl">
+                  <div className="border-b border-gray-100 px-4 py-3">
+                    <p className="truncate text-sm font-semibold text-gray-900">
+                      {currentUser.name}
+                    </p>
+                    <p className="truncate text-xs text-gray-500">
+                      {currentUser.email}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onLogout();
+                    }}
+                    className="flex w-full items-center gap-2 px-4 py-3 text-sm text-red-600 transition hover:bg-red-50"
+                  >
+                    <LogoutIcon fontSize="small" />
+                    Logout
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <Link
                 to="/login"
-                className="text-white/90 hover:text-white text-sm font-medium transition-colors"
+                className="rounded-full border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-700 transition hover:border-gray-900 hover:text-gray-900"
               >
                 Login
               </Link>
               <Link
                 to="/signup"
-                className="bg-white text-blue-600 hover:bg-blue-50 text-sm font-semibold px-4 py-1.5 rounded-full transition-colors shadow-sm"
+                className="rounded-full bg-gray-900 px-4 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-gray-800"
               >
                 Sign Up
               </Link>
             </div>
           )}
         </div>
-      </header>
-    </div>
+      </div>
+    </header>
   );
 }
