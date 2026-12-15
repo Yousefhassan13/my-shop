@@ -32,11 +32,15 @@ export default function Signup() {
   return (
     <div className="bg-white rounded-2xl shadow-md p-8 max-w-md mx-auto mt-16">
       <h1 className="text-2xl font-bold text-gray-900 mb-1">Create account</h1>
-      <p className="text-gray-500 text-sm mb-6">Start shopping in a few seconds</p>
+      <p className="text-gray-500 text-sm mb-6">
+        Start shopping in a few seconds
+      </p>
 
       <div className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Username</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Username
+          </label>
           <input
             {...register('name')}
             className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-gray-900"
@@ -47,7 +51,9 @@ export default function Signup() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Email
+          </label>
           <input
             type="email"
             {...register('email')}
@@ -59,7 +65,9 @@ export default function Signup() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Password
+          </label>
           <div className="relative">
             <input
               type={showPassword ? 'text' : 'password'}
@@ -75,7 +83,9 @@ export default function Signup() {
             </button>
           </div>
           {errors.password && (
-            <p className="text-red-600 text-sm mt-1">{errors.password.message}</p>
+            <p className="text-red-600 text-sm mt-1">
+              {errors.password.message}
+            </p>
           )}
         </div>
 
@@ -88,7 +98,10 @@ export default function Signup() {
 
         <p className="text-center text-sm text-gray-500 mt-4">
           Already have an account?{' '}
-          <Link to="/login" className="text-gray-900 font-medium hover:underline">
+          <Link
+            to="/login"
+            className="text-gray-900 font-medium hover:underline"
+          >
             Login
           </Link>
         </p>

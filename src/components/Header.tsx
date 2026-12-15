@@ -8,9 +8,11 @@ interface HeaderProps {
   onLogout: () => void;
 }
 
-
-
-export default function Header({ cartItemCount, currentUser, onLogout }: HeaderProps) {
+export default function Header({
+  cartItemCount,
+  currentUser,
+  onLogout,
+}: HeaderProps) {
   return (
     <div>
       <header className="flex justify-between items-center bg-blue-600 px-5 py-4 ">
@@ -39,7 +41,7 @@ export default function Header({ cartItemCount, currentUser, onLogout }: HeaderP
               </span>
               <button
                 onClick={onLogout}
-                className="text-white/70 hover:text-white text-xs ml-2 transition-colors"
+                className="text-white/70 hover:text-white text-xs ml-2 transition-colors cursor-pointer"
               >
                 Logout
               </button>

@@ -1,19 +1,18 @@
+import { useProducts } from './hooks/useProducts.js';
 import Home from './pages/Home.js';
-import { useState, useEffect } from 'react';
-import Cart from './pages/Cart.js';
+import { useState, useEffect, useMemo } from 'react';
+import Cart from './features/cart/Cart.js';
 import Header from './components/Header.js';
-import ProductDetail from './pages/ProductDetail.js';
-import Signup from './pages/Signup.js';
-import Login from './pages/Login.js';
-import Checkout from './pages/Checkout.js';
+import ProductDetail from './features/products/ProductDetail.js';
+import Signup from './features/auth/Signup.js';
+import Login from './features/auth/Login.js';
+import Checkout from './features/checkout/Checkout.js';
 // React Router DOM
 import { Route, Routes } from 'react-router-dom';
 import { Navigate } from 'react-router-dom';
 
 // import TypeScript interfaces
-import type { Product,CartItem,User,Review,ProductResponse,ApiResponse  } from './data/products.js';
-
-
+import type { Product, CartItem, User, Review } from './data/products.js';
 
 function App() {
   // state
@@ -23,53 +22,20 @@ function App() {
   });
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
-  // state products
-  const [products, setProducts] = useState<Product[]>(() => {
-    const savedProducts = localStorage.getItem('products');
-    return savedProducts ? JSON.parse(savedProducts) : [];
+  const [reviews, setReviews] = useState<Record<number, Review[]>>(() => {
+    const saved = localStorage.getItem('reviews');
+    return saved ? JSON.parse(saved) : {};
   });
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string|null>(null);
+  const { data: products = [], isPending, isError, refetch } = useProducts();
+
   const [selectOrder, setSelectOrder] = useState('');
-  const [currentUser, setCurrentUser] = useState<User|null>(() => {
+  const [currentUser, setCurrentUser] = useState<User | null>(() => {
     const savedUser = localStorage.getItem('currentUser');
     return savedUser ? JSON.parse(savedUser) : null;
   });
   const categories = ['all', ...new Set(products.map((p) => p.category))];
 
-  useEffect(() => {
-    const savedProducts = localStorage.getItem('products');
-    if (savedProducts) {
-      setLoading(false);
-      return;
-    }
-    async function fetchProducts() {
-      try {
-        const response = await fetch('https://dummyjson.com/products');
-        const data:ApiResponse = await response.json();
-        const productsWithReviews = data.products.map((product ) => ({
-          ...product,
-          id: product.id,
-          name: product.title,
-          price: product.price,
-          image: product.thumbnail,
-          category: product.category,
-          description: product.description,
-          reviews: [],
-        }));
-        setProducts(productsWithReviews);
-        setLoading(false);
-      } catch (err) {
-        setError('Failed to load products');
-        setLoading(false);
-      }
-    }
-    fetchProducts();
-  }, []);
-  useEffect(() => {
-    localStorage.setItem('products', JSON.stringify(products));
-  }, [products]);
   useEffect(() => {
     localStorage.setItem('currentUser', JSON.stringify(currentUser));
   }, [currentUser]);
@@ -77,23 +43,31 @@ function App() {
   useEffect(() => {
     localStorage.setItem('cart', JSON.stringify(cart));
   }, [cart]);
-
   useEffect(() => {
-    if (selectOrder === 'lowToHigh') {
-      const sortedProducts = [...products].sort((a, b) => {
-        return a.price - b.price;
-      });
-      setProducts(sortedProducts);
-    } else if (selectOrder === 'highToLow') {
-      const sortedProducts = [...products].sort((a, b) => {
-        return b.price - a.price;
-      });
-      setProducts(sortedProducts);
-    }
-  }, [selectOrder]);
+    localStorage.setItem('reviews', JSON.stringify(reviews));
+  }, [reviews]);
+
+  // Filter and Sort Products
+  const visibleProducts = useMemo(() => {
+    const filtered = products.filter((product) => {
+      const matchesCategory =
+        product.category === selectedCategory || selectedCategory === 'all';
+
+      const matchesSearchTerm = product.name
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase());
+
+      return matchesCategory && matchesSearchTerm;
+    });
+    if (selectOrder === 'lowToHigh')
+      return [...filtered].sort((a, b) => a.price - b.price);
+    if (selectOrder === 'highToLow')
+      return [...filtered].sort((a, b) => b.price - a.price);
+    return filtered;
+  }, [products, selectedCategory, searchTerm, selectOrder]);
 
   // Add Item to Cart
-  function addToCart(product:Product) {
+  function addToCart(product: Product) {
     const existingItem = cart.find((item) => item.id === product.id);
     if (existingItem) {
       const updatedCard = cart.map((item) => {
@@ -111,14 +85,14 @@ function App() {
 
   // Remove Item from cart
 
-  function removeFromCart(productId:Product['id']) {
+  function removeFromCart(productId: Product['id']) {
     const updatedCart = cart.filter((item) => item.id !== productId);
     setCart(updatedCart);
   }
 
   // Update Quantity
 
-  function updateQuantity(productId:Product["id"], amount:number) {
+  function updateQuantity(productId: Product['id'], amount: number) {
     const updatedCart = cart
       .map((item) => {
         if (item.id === productId) {
@@ -137,29 +111,17 @@ function App() {
     setCart(updatedCart);
   }
 
-  const filteredProducts = products.filter((product) => {
-    const matchesGategory =
-      product.category === selectedCategory || selectedCategory === 'all';
-
-    const matchesSearchTerm = product.name
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
-
-    return matchesGategory && matchesSearchTerm;
-  });
-
   // Add Reviews
-  function addReview(productId:Product['id'], review:Review) {
-    const updatedProducts = products.map((product) => {
-      if (product.id === productId) {
-        return { ...product, reviews: [...product.reviews, review] };
-      }
-      return product;
-    });
-    setProducts(updatedProducts);
+
+  function addReview(productId: Product['id'], review: Review) {
+    setReviews((prev) => ({
+      ...prev,
+      [productId]: [...(prev[productId] ?? []), review],
+    }));
   }
+
   // login user
-  function loginUser(user:User) {
+  function loginUser(user: User) {
     setCurrentUser(user);
   }
   // logout user
@@ -189,9 +151,12 @@ function App() {
                 setSelectOrder={setSelectOrder}
                 selectedCategory={selectedCategory}
                 setSelectedCategory={setSelectedCategory}
-                filteredProducts={filteredProducts}
+                filteredProducts={visibleProducts}
                 onAddToCart={addToCart}
                 categories={categories}
+                isPending={isPending}
+                isError={isError}
+                onRetry={refetch}
               />
             </>
           }
@@ -201,7 +166,7 @@ function App() {
           path="/product/:id"
           element={
             <ProductDetail
-              products={products}
+              reviews={reviews}
               onAddToCart={addToCart}
               onAddReview={addReview}
             />

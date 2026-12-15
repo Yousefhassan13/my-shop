@@ -1,52 +1,61 @@
 import { useParams } from 'react-router-dom';
+import { useProduct } from '../../hooks/useProduct.js';
 import { useState } from 'react';
 // Material UI
 import { Rating } from '@mui/material';
-import type { Product, Review } from '../data/products.js';
+import type { Product, Review } from '../../data/products.js';
+import Spinner from '../../components/Spinner.js';
+import ErrorMessage from '../../components/ErrorMessage.js';
+
+import { formatPrice } from '../../utils/formatPrice.js';
 
 interface ProductDetailProps {
-  products: Product[];
+  reviews: Record<number, Review[]>;
   onAddToCart: (product: Product) => void;
-  onAddReview: (productId: Product["id"], review: Review
-) => void;
+  onAddReview: (productId: Product['id'], review: Review) => void;
 }
-export default function ProductDetail({ products, onAddToCart, onAddReview }: ProductDetailProps) {
+
+export default function ProductDetail({
+  reviews,
+  onAddToCart,
+  onAddReview,
+}: ProductDetailProps) {
   const { id } = useParams();
-  const product = products.find((p:Product) => p.id === Number(id));
+  const { data: product, isPending, isError, refetch } = useProduct(Number(id));
   const [error, setError] = useState('');
   // State
   const [newRating, setNewRating] = useState(0);
   const [newComment, setNewComment] = useState('');
 
-  if (!product) {
-    return (
-      <div className="max-w-md mx-auto mt-16 text-center">
-        <p className="text-xl font-semibold text-gray-900">Product not found</p>
-        <p className="text-gray-500 mt-2">
-          The product you're looking for doesn't exist.
-        </p>
-      </div>
-    );
+  if (isPending) return <Spinner message="Loading product..." />;
+
+  if (isError) {
+    return <ErrorMessage message="Failed to load product." onRetry={refetch} />;
   }
+
+  const productReviews = reviews[product.id] ?? [];
   function handleSubmitReview() {
     if (newComment === '') {
       setError('Please write a comment before submitting');
       return;
     }
     setError('');
-    const review:Review = { name: 'user', rating: newRating, comment: newComment };
-    onAddReview(product!.id , review);
+    const review: Review = {
+      name: 'user',
+      rating: newRating,
+      comment: newComment,
+    };
+    onAddReview(product!.id, review);
     setNewRating(0);
     setNewComment('');
   }
-  const totalRating = product.reviews.reduce((sum, review) => {
+  const totalRating = productReviews.reduce((sum, review) => {
     return sum + review.rating;
   }, 0);
 
   const averageRating =
-    product.reviews.length > 0 ? totalRating / product.reviews.length : 0;
+    productReviews.length > 0 ? totalRating / productReviews.length : 0;
 
-    
   return (
     <>
       <div className="max-w-2xl mx-auto px-4 py-8">
@@ -68,7 +77,7 @@ export default function ProductDetail({ products, onAddToCart, onAddReview }: Pr
                 size="small"
               />
               <span className="text-gray-500 text-sm">
-                {averageRating.toFixed(1)} ({product.reviews.length} reviews)
+                {averageRating.toFixed(1)} ({productReviews.length} reviews)
               </span>
             </div>
 
@@ -78,7 +87,7 @@ export default function ProductDetail({ products, onAddToCart, onAddReview }: Pr
 
             <div className="flex items-center justify-between mt-6">
               <span className="text-3xl font-bold text-gray-900">
-                {product.price} EGP
+                {formatPrice(product.price)}
               </span>
             </div>
 
@@ -98,7 +107,7 @@ export default function ProductDetail({ products, onAddToCart, onAddReview }: Pr
           </h2>
           <Rating
             value={newRating}
-            onChange={(e, value) => setNewRating(value??0)}
+            onChange={(e, value) => setNewRating(value ?? 0)}
           />
           <textarea
             rows={3}
@@ -124,16 +133,16 @@ export default function ProductDetail({ products, onAddToCart, onAddReview }: Pr
         {/* Reviews list */}
         <div className="mt-6">
           <h2 className="text-xl font-bold text-gray-900 mb-4">
-            Reviews ({product.reviews.length})
+            Reviews ({productReviews.length})
           </h2>
 
-          {product.reviews.length === 0 ? (
+          {productReviews.length === 0 ? (
             <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-8 text-center text-gray-400">
               No reviews yet — be the first to share your thoughts.
             </div>
           ) : (
             <div className="space-y-3">
-              {product.reviews.map((review, index) => (
+              {productReviews.map((review, index) => (
                 <div
                   key={index}
                   className="bg-white rounded-2xl border border-gray-100 p-5"

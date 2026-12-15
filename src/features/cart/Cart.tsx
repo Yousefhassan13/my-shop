@@ -2,19 +2,21 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import { Link } from 'react-router-dom';
-import type { Product, CartItem } from '../data/products.js';
-
+import type { Product, CartItem } from '../../data/products.js';
+import { formatPrice } from '../../utils/formatPrice.js';
 interface CartProps {
   cartItems: CartItem[];
   onRemove: (productId: Product['id']) => void;
   onUpdateQuantity: (productId: Product['id'], amount: number) => void;
 }
 
-
-
-export default function Cart({ cartItems, onRemove, onUpdateQuantity }: CartProps) {
+export default function Cart({
+  cartItems,
+  onRemove,
+  onUpdateQuantity,
+}: CartProps) {
   const total = cartItems.reduce(
-    (sum, item) => Math.trunc(sum + item.price * item.quantity),
+    (sum, item) => sum + item.price * item.quantity,
     0
   );
 
@@ -37,21 +39,23 @@ export default function Cart({ cartItems, onRemove, onUpdateQuantity }: CartProp
               <div className="flex-1 sm:hidden">
                 <h3 className="font-semibold text-gray-900">{item.name}</h3>
                 <p className="text-gray-500 text-sm mt-1">
-                  {item.price} $ each
+                  {formatPrice(item.price)} each
                 </p>
               </div>
             </div>
 
             <div className="hidden sm:block flex-1">
               <h3 className="font-semibold text-gray-900">{item.name}</h3>
-              <p className="text-gray-500 text-sm mt-1">{item.price} $ each</p>
+              <p className="text-gray-500 text-sm mt-1">
+                {formatPrice(item.price)} each
+              </p>
             </div>
 
             <div className="flex items-center justify-between sm:justify-start sm:gap-4">
               <div className="flex items-center gap-1 bg-gray-100 rounded-full px-2 py-1">
                 <button
                   onClick={() => onUpdateQuantity(item.id, -1)}
-                  className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white text-gray-600 transition-colors"
+                  className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white text-gray-600 transition-colors cursor-pointer"
                 >
                   <RemoveIcon fontSize="small" />
                 </button>
@@ -60,19 +64,19 @@ export default function Cart({ cartItems, onRemove, onUpdateQuantity }: CartProp
                 </span>
                 <button
                   onClick={() => onUpdateQuantity(item.id, 1)}
-                  className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white text-gray-600 transition-colors"
+                  className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white text-gray-600 transition-colors cursor-pointer"
                 >
                   <AddIcon fontSize="small" />
                 </button>
               </div>
 
               <p className="font-semibold text-gray-900">
-                {item.price * item.quantity} $
+                {formatPrice(item.price * item.quantity)}
               </p>
 
               <button
                 onClick={() => onRemove(item.id)}
-                className="text-gray-400 hover:text-red-500 transition-colors"
+                className="text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
               >
                 <DeleteIcon />
               </button>
@@ -82,7 +86,9 @@ export default function Cart({ cartItems, onRemove, onUpdateQuantity }: CartProp
 
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-center justify-between mt-6">
           <span className="text-gray-600 font-medium">Total</span>
-          <span className="text-2xl font-bold text-gray-900">{total} $</span>
+          <span className="text-2xl font-bold text-gray-900">
+            {formatPrice(total)}
+          </span>
         </div>
 
         {cartItems.length > 0 && (

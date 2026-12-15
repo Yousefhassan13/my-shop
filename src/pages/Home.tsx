@@ -1,6 +1,7 @@
-import ProductCard from '../components/ProductCard.js';
+import ProductCard from '../features/products/ProductCard.js';
 import type { Product } from '../data/products.js';
-
+import Spinner from '../components/Spinner.js';
+import ErrorMessage from '../components/ErrorMessage.js';
 interface HomeProps {
   searchTerm: string;
   setSearchTerm: (term: string) => void;
@@ -11,6 +12,9 @@ interface HomeProps {
   filteredProducts: Product[];
   onAddToCart: (product: Product) => void;
   categories: string[];
+  isPending: boolean;
+  isError: boolean;
+  onRetry: () => void;
 }
 export default function Home({
   searchTerm,
@@ -22,6 +26,9 @@ export default function Home({
   filteredProducts,
   onAddToCart,
   categories,
+  isPending,
+  isError,
+  onRetry,
 }: HomeProps) {
   return (
     <>
@@ -72,15 +79,21 @@ export default function Home({
         </div>
 
         {/* Products */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {filteredProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onAddToCart={onAddToCart}
-            />
-          ))}
-        </div>
+        {isPending ? (
+          <Spinner message="Loading products..." />
+        ) : isError ? (
+          <ErrorMessage onRetry={onRetry} />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {filteredProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onAddToCart={onAddToCart}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </>
   );
