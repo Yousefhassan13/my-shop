@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import type { User } from '../../data/products.js';
+import { readStorage } from '../../utils/storage.js';
+import { UserSchema } from '../../utils/schemas.js';
 
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email'),
@@ -31,8 +33,7 @@ export default function Login({ onLogin }: LoginProps) {
   });
 
   function onSubmit(data: LoginFormData) {
-    const savedUser = localStorage.getItem('user');
-    const user = savedUser ? JSON.parse(savedUser) : null;
+    const user: User | null = readStorage('user', null, UserSchema.nullable());
 
     if (user && user.email === data.email && user.password === data.password) {
       onLogin(user);

@@ -1,6 +1,5 @@
 import ProductCard from '../features/products/ProductCard.js';
 import type { Product } from '../data/products.js';
-import Spinner from '../components/Spinner.js';
 import ErrorMessage from '../components/ErrorMessage.js';
 import Hero from '../components/Hero.js';
 import ProductCardSkeleton from '../features/products/ProductCardSkeleton.js';

@@ -11,6 +11,13 @@ import ProtectedRoute from './components/ProtectedRoute.js';
 import NotFound from './pages/NotFound.js';
 import type { ShippingInfo, Order } from './data/products.js';
 import Orders from './features/orders/Orders.js';
+import { readStorage, writeStorage } from './utils/storage.js';
+import {
+  CartItemsSchema,
+  OrdersSchema,
+  ReviewsSchema,
+  UserSchema,
+} from './utils/schemas.js';
 // React Router DOM
 import { Route, Routes } from 'react-router-dom';
 
@@ -19,45 +26,45 @@ import type { Product, CartItem, User, Review } from './data/products.js';
 
 function App() {
   // state
-  const [cart, setCart] = useState<CartItem[]>(() => {
-    const savedCart = localStorage.getItem('cart');
-    return savedCart ? JSON.parse(savedCart) : [];
-  });
+  const [cart, setCart] = useState<CartItem[]>(() =>
+    readStorage('cart', [], CartItemsSchema)
+  );
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [reviews, setReviews] = useState<Record<number, Review[]>>(() => {
-    const saved = localStorage.getItem('reviews');
-    return saved ? JSON.parse(saved) : {};
-  });
+  const [reviews, setReviews] = useState<Record<number, Review[]>>(() =>
+    readStorage('reviews', {}, ReviewsSchema)
+  );
 
   const { data: products = [], isPending, isError, refetch } = useProducts();
 
   const [selectOrder, setSelectOrder] = useState('');
-  const [currentUser, setCurrentUser] = useState<User | null>(() => {
-    const savedUser = localStorage.getItem('currentUser');
-    return savedUser ? JSON.parse(savedUser) : null;
-  });
+  const [currentUser, setCurrentUser] = useState<User | null>(() =>
+    readStorage('currentUser', null, UserSchema.nullable())
+  );
   const categories = ['all', ...new Set(products.map((p) => p.category))];
 
   //Order
-  const [orders, setOrders] = useState<Order[]>(() => {
-    const saved = localStorage.getItem('orders');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [orders, setOrders] = useState<Order[]>(() =>
+    readStorage('orders', [], OrdersSchema)
+  );
 
   useEffect(() => {
-    localStorage.setItem('orders', JSON.stringify(orders));
+    writeStorage('orders', orders, OrdersSchema);
   }, [orders]);
 
   useEffect(() => {
-    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+    writeStorage(
+      'currentUser',
+      currentUser,
+      UserSchema.nullable()
+    );
   }, [currentUser]);
 
   useEffect(() => {
-    localStorage.setItem('cart', JSON.stringify(cart));
+    writeStorage('cart', cart, CartItemsSchema);
   }, [cart]);
   useEffect(() => {
-    localStorage.setItem('reviews', JSON.stringify(reviews));
+    writeStorage('reviews', reviews, ReviewsSchema);
   }, [reviews]);
 
   // Filter and Sort Products

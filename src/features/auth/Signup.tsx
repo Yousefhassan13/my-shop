@@ -3,6 +3,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import type { User } from '../../data/products.js';
+import { readStorage, writeStorage } from '../../utils/storage.js';
+import { UserSchema } from '../../utils/schemas.js';
 
 const signupSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -31,16 +34,24 @@ export default function Signup() {
   });
 
   function onSubmit(data: SignupFormData) {
-    const saved = localStorage.getItem('user');
-    const existing = saved ? JSON.parse(saved) : null;
+    const existing: User | null = readStorage(
+      'user',
+      null,
+      UserSchema.nullable()
+    );
 
     if (existing && existing.email === data.email) {
       setError('email', { message: 'This email is already registered' });
       return;
     }
 
-    localStorage.setItem('user', JSON.stringify(data));
-    navigate('/login');
+    if (writeStorage('user', data, UserSchema)) {
+      navigate('/login');
+    } else {
+      setError('root', {
+        message: 'Unable to save your account. Please try again.',
+      });
+    }
   }
 
   return (
@@ -106,6 +117,15 @@ export default function Signup() {
             <p className={errorClass}>{errors.password.message}</p>
           )}
         </div>
+
+        {errors.root && (
+          <p
+            role="alert"
+            className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600"
+          >
+            {errors.root.message}
+          </p>
+        )}
 
         <button
           type="submit"
