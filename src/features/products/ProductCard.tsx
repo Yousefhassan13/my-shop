@@ -1,16 +1,17 @@
 import { Link } from 'react-router-dom';
 import type { Product } from '../../data/products.js';
 import { formatPrice } from '../../utils/formatPrice.js';
+import { useCart } from '../cart/useCart.js';
 
 interface ProductCardProps {
   product: Product;
-  onAddToCart: (product: Product) => void;
 }
 
 export default function ProductCard({
   product,
-  onAddToCart,
 }: ProductCardProps) {
+  const { addToCart } = useCart();
+
   return (
     <div className="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
       <Link to={`/product/${product.id}`} className="flex-1 no-underline">
@@ -35,7 +36,7 @@ export default function ProductCard({
       </Link>
       <div className="px-4 pb-4">
         <button
-          onClick={() => onAddToCart(product)}
+          onClick={() => addToCart(product)}
           className="w-full rounded-xl bg-gray-900 py-2.5 text-sm font-medium text-white transition hover:bg-gray-800 active:scale-[0.98]"
         >
           Add to Cart

@@ -3,20 +3,20 @@ import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { Link } from 'react-router-dom';
 import type { User } from '../data/products.js';
+import { useCart } from '../features/cart/useCart.js';
 
 interface HeaderProps {
-  cartItemCount: number;
   currentUser: User | null;
   onLogout: () => void;
 }
 
 export default function Header({
-  cartItemCount,
   currentUser,
   onLogout,
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { itemCount } = useCart();
 
   // اقفل القايمة لو دوست بره أو ضغطت Escape
   useEffect(() => {
@@ -55,9 +55,9 @@ export default function Header({
             className="relative rounded-full p-2 text-gray-700 transition hover:bg-gray-100"
           >
             <ShoppingCartIcon />
-            {cartItemCount > 0 && (
+            {itemCount > 0 && (
               <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1 text-xs font-semibold text-white">
-                {cartItemCount}
+                {itemCount}
               </span>
             )}
           </Link>

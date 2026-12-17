@@ -3,8 +3,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { CartItem, ShippingInfo } from '../../data/products.js';
+import type { ShippingInfo } from '../../data/products.js';
 import { formatPrice } from '../../utils/formatPrice.js';
+import { useCart } from '../cart/useCart.js';
 
 const checkoutSchema = z.object({
   fullName: z.string().min(2, 'Full name is required'),
@@ -15,7 +16,6 @@ const checkoutSchema = z.object({
 });
 
 interface CheckoutProps {
-  cartItems: CartItem[];
   onPlaceOrder: (shipping: ShippingInfo) => void;
 }
 
@@ -26,7 +26,8 @@ const inputClass =
 const labelClass = 'mb-1 block text-sm font-medium text-gray-700';
 const errorClass = 'mt-1 text-sm text-red-600';
 
-export default function Checkout({ cartItems, onPlaceOrder }: CheckoutProps) {
+export default function Checkout({ onPlaceOrder }: CheckoutProps) {
+  const { cartItems, total } = useCart();
   // hooks
   const [orderConfirmed, setOrderConfirmed] = useState(false);
   const [confirmedName, setConfirmedName] = useState('');
@@ -38,12 +39,6 @@ export default function Checkout({ cartItems, onPlaceOrder }: CheckoutProps) {
   } = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
   });
-
-  // calc total
-  const total = cartItems.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
 
   function onSubmit(data: CheckoutFormData) {
     setConfirmedName(data.fullName);

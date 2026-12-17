@@ -1,7 +1,6 @@
 import { useProducts } from './hooks/useProducts.js';
 import Home from './pages/Home.js';
 import { useState, useEffect, useMemo } from 'react';
-import Cart from './features/cart/Cart.js';
 import Header from './components/Header.js';
 import ProductDetail from './features/products/ProductDetail.js';
 import Signup from './features/auth/Signup.js';
@@ -13,7 +12,6 @@ import type { ShippingInfo, Order } from './data/products.js';
 import Orders from './features/orders/Orders.js';
 import { readStorage, writeStorage } from './utils/storage.js';
 import {
-  CartItemsSchema,
   OrdersSchema,
   ReviewsSchema,
   UserSchema,
@@ -22,13 +20,13 @@ import {
 import { Route, Routes } from 'react-router-dom';
 
 // import TypeScript interfaces
-import type { Product, CartItem, User, Review } from './data/products.js';
+import type { Product, User, Review } from './data/products.js';
+import { useCart } from './features/cart/useCart.js';
+import Cart from './features/cart/Cart.js';
 
 function App() {
   // state
-  const [cart, setCart] = useState<CartItem[]>(() =>
-    readStorage('cart', [], CartItemsSchema)
-  );
+  const { cartItems: cart, total: cartTotal, clearCart } = useCart();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [reviews, setReviews] = useState<Record<number, Review[]>>(() =>
@@ -61,9 +59,6 @@ function App() {
   }, [currentUser]);
 
   useEffect(() => {
-    writeStorage('cart', cart, CartItemsSchema);
-  }, [cart]);
-  useEffect(() => {
     writeStorage('reviews', reviews, ReviewsSchema);
   }, [reviews]);
 
@@ -85,51 +80,6 @@ function App() {
       return [...filtered].sort((a, b) => b.price - a.price);
     return filtered;
   }, [products, selectedCategory, searchTerm, selectOrder]);
-
-  // Add Item to Cart
-  function addToCart(product: Product) {
-    const existingItem = cart.find((item) => item.id === product.id);
-    if (existingItem) {
-      const updatedCard = cart.map((item) => {
-        if (item.id === product.id) {
-          return { ...item, quantity: item.quantity + 1 };
-        }
-        return item;
-      });
-
-      setCart(updatedCard);
-    } else {
-      setCart([...cart, { ...product, quantity: 1 }]);
-    }
-  }
-
-  // Remove Item from cart
-
-  function removeFromCart(productId: Product['id']) {
-    const updatedCart = cart.filter((item) => item.id !== productId);
-    setCart(updatedCart);
-  }
-
-  // Update Quantity
-
-  function updateQuantity(productId: Product['id'], amount: number) {
-    const updatedCart = cart
-      .map((item) => {
-        if (item.id === productId) {
-          const newQuantity = item.quantity + amount;
-          if (newQuantity <= 0) {
-            return null;
-          } else {
-            return { ...item, quantity: newQuantity };
-          }
-        }
-
-        return item;
-      })
-      .filter((item) => item !== null);
-
-    setCart(updatedCart);
-  }
 
   // Add Reviews
 
@@ -155,18 +105,17 @@ function App() {
       id: crypto.randomUUID(),
       userEmail: currentUser.email,
       items: cart,
-      total: cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
+      total: cartTotal,
       shipping,
       createdAt: new Date().toISOString(),
       status: 'pending',
     };
     setOrders((prev) => [order, ...prev]);
-    setCart([]);
+    clearCart();
   }
   return (
     <>
       <Header
-        cartItemCount={cart.reduce((sum, item) => sum + item.quantity, 0)}
         currentUser={currentUser}
         onLogout={logout}
       />
@@ -183,7 +132,6 @@ function App() {
                 selectedCategory={selectedCategory}
                 setSelectedCategory={setSelectedCategory}
                 filteredProducts={visibleProducts}
-                onAddToCart={addToCart}
                 categories={categories}
                 isPending={isPending}
                 isError={isError}
@@ -199,20 +147,13 @@ function App() {
             <ProductDetail
               reviews={reviews}
               currentUser={currentUser}
-              onAddToCart={addToCart}
               onAddReview={addReview}
             />
           }
         />
         <Route
           path="/cart"
-          element={
-            <Cart
-              cartItems={cart}
-              onRemove={removeFromCart}
-              onUpdateQuantity={updateQuantity}
-            />
-          }
+          element={<Cart />}
         />
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login onLogin={loginUser} />} />
@@ -220,7 +161,7 @@ function App() {
           path="/checkout"
           element={
             <ProtectedRoute currentUser={currentUser}>
-              <Checkout cartItems={cart} onPlaceOrder={placeOrder} />
+              <Checkout onPlaceOrder={placeOrder} />
             </ProtectedRoute>
           }
         />

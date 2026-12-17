@@ -15,7 +15,6 @@ interface HomeProps {
   selectedCategory: string;
   setSelectedCategory: (category: string) => void;
   filteredProducts: Product[];
-  onAddToCart: (product: Product) => void;
   categories: string[];
   isPending: boolean;
   isError: boolean;
@@ -29,7 +28,6 @@ export default function Home({
   selectedCategory,
   setSelectedCategory,
   filteredProducts,
-  onAddToCart,
   categories,
   isPending,
   isError,
@@ -126,7 +124,6 @@ export default function Home({
                 <ProductCard
                   key={product.id}
                   product={product}
-                  onAddToCart={onAddToCart}
                 />
               ))}
             </div>

@@ -2,23 +2,17 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import { Link } from 'react-router-dom';
-import type { Product, CartItem } from '../../data/products.js';
 import { formatPrice } from '../../utils/formatPrice.js';
-interface CartProps {
-  cartItems: CartItem[];
-  onRemove: (productId: Product['id']) => void;
-  onUpdateQuantity: (productId: Product['id'], amount: number) => void;
-}
+import { useCart } from './useCart.js';
 
-export default function Cart({
-  cartItems,
-  onRemove,
-  onUpdateQuantity,
-}: CartProps) {
-  const total = cartItems.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
+export default function Cart() {
+  const {
+    cartItems,
+    itemCount: itemsCount,
+    total,
+    removeFromCart,
+    updateQuantity,
+  } = useCart();
 
   if (cartItems.length === 0) {
     return (
@@ -39,8 +33,6 @@ export default function Cart({
       </div>
     );
   }
-  const itemsCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
       <h1 className="mb-6 text-2xl font-bold text-gray-900">
@@ -75,7 +67,7 @@ export default function Cart({
                     </p>
                   </div>
                   <button
-                    onClick={() => onRemove(item.id)}
+                    onClick={() => removeFromCart(item.id)}
                     aria-label={`Remove ${item.name} from cart`}
                     className="rounded-full p-1.5 text-gray-400 transition hover:bg-red-50 hover:text-red-600"
                   >
@@ -86,7 +78,7 @@ export default function Cart({
                 <div className="mt-3 flex items-center justify-between">
                   <div className="flex items-center rounded-full bg-gray-100 p-1">
                     <button
-                      onClick={() => onUpdateQuantity(item.id, -1)}
+                      onClick={() => updateQuantity(item.id, -1)}
                       aria-label={`Decrease quantity of ${item.name}`}
                       className="flex h-7 w-7 items-center justify-center rounded-full text-gray-600 transition hover:bg-white"
                     >
@@ -96,7 +88,7 @@ export default function Cart({
                       {item.quantity}
                     </span>
                     <button
-                      onClick={() => onUpdateQuantity(item.id, 1)}
+                      onClick={() => updateQuantity(item.id, 1)}
                       aria-label={`Increase quantity of ${item.name}`}
                       className="flex h-7 w-7 items-center justify-center rounded-full text-gray-600 transition hover:bg-white"
                     >

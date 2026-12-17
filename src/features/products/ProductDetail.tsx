@@ -8,20 +8,20 @@ import Spinner from '../../components/Spinner.js';
 import ErrorMessage from '../../components/ErrorMessage.js';
 
 import { formatPrice } from '../../utils/formatPrice.js';
+import { useCart } from '../cart/useCart.js';
 
 interface ProductDetailProps {
   reviews: Record<number, Review[]>;
   currentUser: User | null;
-  onAddToCart: (product: Product) => void;
   onAddReview: (productId: Product['id'], review: Review) => void;
 }
 
 export default function ProductDetail({
   reviews,
   currentUser,
-  onAddToCart,
   onAddReview,
 }: ProductDetailProps) {
+  const { addToCart } = useCart();
   const { id } = useParams();
   const {
     data: product,
@@ -101,7 +101,7 @@ export default function ProductDetail({
 
             <button
               className="w-full bg-gray-900 text-white py-4 rounded-2xl font-semibold mt-6 hover:bg-gray-800 transition-colors"
-              onClick={() => onAddToCart(product)}
+              onClick={() => addToCart(product)}
             >
               Add to Cart
             </button>
