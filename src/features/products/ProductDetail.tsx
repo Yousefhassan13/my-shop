@@ -23,7 +23,13 @@ export default function ProductDetail({
   onAddReview,
 }: ProductDetailProps) {
   const { id } = useParams();
-  const { data: product, isPending, isError, refetch } = useProduct(Number(id));
+  const {
+    data: product,
+    isPending,
+    isError,
+    error: queryError,
+    refetch,
+  } = useProduct(Number(id));
   const [error, setError] = useState('');
   // State
   const [newRating, setNewRating] = useState(0);
@@ -32,7 +38,7 @@ export default function ProductDetail({
   if (isPending) return <Spinner message="Loading product..." />;
 
   if (isError) {
-    return <ErrorMessage message="Failed to load product." onRetry={refetch} />;
+    return <ErrorMessage message={queryError.message} onRetry={refetch} />;
   }
 
   const productReviews = reviews[product.id] ?? [];

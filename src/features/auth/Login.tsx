@@ -2,7 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import type { User } from '../../data/products.js';
 
 const loginSchema = z.object({
@@ -19,7 +19,8 @@ interface LoginProps {
 export default function Login({ onLogin }: LoginProps) {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
-
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from ?? '/';
   const {
     register,
     handleSubmit,
@@ -35,7 +36,7 @@ export default function Login({ onLogin }: LoginProps) {
 
     if (user && user.email === data.email && user.password === data.password) {
       onLogin(user);
-      navigate('/');
+      navigate(from, { replace: true });
     } else {
       setError('root', { message: 'Invalid email or password' });
     }

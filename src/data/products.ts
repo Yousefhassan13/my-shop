@@ -39,6 +39,21 @@ export interface ProductResponse {
 export interface ApiResponse {
   products: ProductResponse[];
 }
+export interface ShippingInfo {
+  fullName: string;
+  shippingAddress: string;
+  phoneNumber: string;
+}
+
+export interface Order {
+  id: string;
+  userEmail: string;
+  items: CartItem[];
+  total: number;
+  shipping: ShippingInfo;
+  createdAt: string; // ISO date
+  status: 'pending';
+}
 
 export const products: Product[] = [
   {
@@ -78,5 +93,3 @@ export const products: Product[] = [
     reviews: [],
   },
 ];
-
-

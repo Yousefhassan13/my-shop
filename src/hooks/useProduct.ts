@@ -9,6 +9,8 @@ export function useProduct(id: number) {
     queryKey: ['products', id],
     queryFn: () => fetchProduct(id),
     staleTime: 1000 * 60 * 5,
+    retry: (failureCount, error) =>
+      error.message !== 'Product not found' && failureCount < 3,
     placeholderData: () =>
       queryClient
         .getQueryData<Product[]>(['products'])

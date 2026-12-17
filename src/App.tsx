@@ -7,9 +7,12 @@ import ProductDetail from './features/products/ProductDetail.js';
 import Signup from './features/auth/Signup.js';
 import Login from './features/auth/Login.js';
 import Checkout from './features/checkout/Checkout.js';
+import ProtectedRoute from './components/ProtectedRoute.js';
+import NotFound from './pages/NotFound.js';
+import type { ShippingInfo, Order } from './data/products.js';
+import Orders from './features/orders/Orders.js';
 // React Router DOM
 import { Route, Routes } from 'react-router-dom';
-import { Navigate } from 'react-router-dom';
 
 // import TypeScript interfaces
 import type { Product, CartItem, User, Review } from './data/products.js';
@@ -35,6 +38,16 @@ function App() {
     return savedUser ? JSON.parse(savedUser) : null;
   });
   const categories = ['all', ...new Set(products.map((p) => p.category))];
+
+  //Order
+  const [orders, setOrders] = useState<Order[]>(() => {
+    const saved = localStorage.getItem('orders');
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem('orders', JSON.stringify(orders));
+  }, [orders]);
 
   useEffect(() => {
     localStorage.setItem('currentUser', JSON.stringify(currentUser));
@@ -129,7 +142,18 @@ function App() {
     setCurrentUser(null);
   }
 
-  function clearCart() {
+  function placeOrder(shipping: ShippingInfo) {
+    if (!currentUser) return;
+    const order: Order = {
+      id: crypto.randomUUID(),
+      userEmail: currentUser.email,
+      items: cart,
+      total: cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
+      shipping,
+      createdAt: new Date().toISOString(),
+      status: 'pending',
+    };
+    setOrders((prev) => [order, ...prev]);
     setCart([]);
   }
   return (
@@ -188,13 +212,20 @@ function App() {
         <Route
           path="/checkout"
           element={
-            currentUser ? (
-              <Checkout cartItems={cart} onClearCart={clearCart} />
-            ) : (
-              <Navigate to="/login" />
-            )
+            <ProtectedRoute currentUser={currentUser}>
+              <Checkout cartItems={cart} onPlaceOrder={placeOrder} />
+            </ProtectedRoute>
           }
         />
+        <Route
+          path="/orders"
+          element={
+            <ProtectedRoute currentUser={currentUser}>
+              <Orders orders={orders} currentUser={currentUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       {/*cart component */}
     </>

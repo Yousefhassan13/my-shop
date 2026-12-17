@@ -82,6 +82,13 @@ export default function Header({
                       {currentUser.email}
                     </p>
                   </div>
+                  <Link
+                    to="/orders"
+                    onClick={() => setMenuOpen(false)}
+                    className="block px-4 py-3 text-sm text-gray-700 transition hover:bg-gray-50"
+                  >
+                    My Orders
+                  </Link>
                   <button
                     onClick={() => {
                       setMenuOpen(false);

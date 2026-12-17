@@ -23,6 +23,7 @@ export async function fetchProducts(): Promise<Product[]> {
 
 export async function fetchProduct(id: number): Promise<Product> {
   const res = await fetch(`https://dummyjson.com/products/${id}`);
+  if (res.status === 404) throw new Error('Product not found');
   if (!res.ok) throw new Error('Failed to load product');
 
   const p: ProductResponse = await res.json();
