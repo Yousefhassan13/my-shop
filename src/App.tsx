@@ -8,11 +8,10 @@ import Login from './features/auth/Login.js';
 import Checkout from './features/checkout/Checkout.js';
 import ProtectedRoute from './components/ProtectedRoute.js';
 import NotFound from './pages/NotFound.js';
-import type { ShippingInfo, Order } from './data/products.js';
+import type { ShippingInfo } from './data/products.js';
 import Orders from './features/orders/Orders.js';
 import { readStorage, writeStorage } from './utils/storage.js';
 import {
-  OrdersSchema,
   ReviewsSchema,
   UserSchema,
 } from './utils/schemas.js';
@@ -23,10 +22,13 @@ import { Route, Routes } from 'react-router-dom';
 import type { Product, User, Review } from './data/products.js';
 import { useCart } from './features/cart/useCart.js';
 import Cart from './features/cart/Cart.js';
+import { useOrders } from './features/orders/useOrders.js';
+import { createOrder } from './features/orders/createOrder.js';
 
 function App() {
   // state
   const { cartItems: cart, total: cartTotal, clearCart } = useCart();
+  const { addOrder } = useOrders();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [reviews, setReviews] = useState<Record<number, Review[]>>(() =>
@@ -40,15 +42,6 @@ function App() {
     readStorage('currentUser', null, UserSchema.nullable())
   );
   const categories = ['all', ...new Set(products.map((p) => p.category))];
-
-  //Order
-  const [orders, setOrders] = useState<Order[]>(() =>
-    readStorage('orders', [], OrdersSchema)
-  );
-
-  useEffect(() => {
-    writeStorage('orders', orders, OrdersSchema);
-  }, [orders]);
 
   useEffect(() => {
     writeStorage(
@@ -101,16 +94,15 @@ function App() {
 
   function placeOrder(shipping: ShippingInfo) {
     if (!currentUser) return;
-    const order: Order = {
-      id: crypto.randomUUID(),
+    const order = createOrder({
       userEmail: currentUser.email,
       items: cart,
       total: cartTotal,
       shipping,
+      id: crypto.randomUUID(),
       createdAt: new Date().toISOString(),
-      status: 'pending',
-    };
-    setOrders((prev) => [order, ...prev]);
+    });
+    addOrder(order);
     clearCart();
   }
   return (
@@ -169,7 +161,7 @@ function App() {
           path="/orders"
           element={
             <ProtectedRoute currentUser={currentUser}>
-              <Orders orders={orders} currentUser={currentUser} />
+              <Orders currentUser={currentUser} />
             </ProtectedRoute>
           }
         />

@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
-import type { Order, User } from '../../data/products.js';
+import type { User } from '../../data/products.js';
 import { formatPrice } from '../../utils/formatPrice.js';
+import { useOrders } from './useOrders.js';
 
 interface OrdersProps {
-  orders: Order[];
   currentUser: User | null;
 }
 
-export default function Orders({ orders, currentUser }: OrdersProps) {
+export default function Orders({ currentUser }: OrdersProps) {
+  const { orders } = useOrders();
   const myOrders = orders.filter((o) => o.userEmail === currentUser?.email);
 
   if (myOrders.length === 0) {
