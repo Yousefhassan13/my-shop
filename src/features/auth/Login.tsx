@@ -6,6 +6,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import type { User } from '../../data/products.js';
 import { readStorage } from '../../utils/storage.js';
 import { UserSchema } from '../../utils/schemas.js';
+import { useAuth } from './useAuth.js';
 
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email'),
@@ -14,14 +15,11 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
-interface LoginProps {
-  onLogin: (user: User) => void;
-}
-
-export default function Login({ onLogin }: LoginProps) {
+export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const { loginUser } = useAuth();
   const from = (location.state as { from?: string } | null)?.from ?? '/';
   const {
     register,
@@ -36,7 +34,7 @@ export default function Login({ onLogin }: LoginProps) {
     const user: User | null = readStorage('user', null, UserSchema.nullable());
 
     if (user && user.email === data.email && user.password === data.password) {
-      onLogin(user);
+      loginUser(user);
       navigate(from, { replace: true });
     } else {
       setError('root', { message: 'Invalid email or password' });

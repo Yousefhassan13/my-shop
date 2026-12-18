@@ -1,14 +1,11 @@
 import { Link } from 'react-router-dom';
-import type { User } from '../../data/products.js';
 import { formatPrice } from '../../utils/formatPrice.js';
 import { useOrders } from './useOrders.js';
+import { useAuth } from '../auth/useAuth.js';
 
-interface OrdersProps {
-  currentUser: User | null;
-}
-
-export default function Orders({ currentUser }: OrdersProps) {
+export default function Orders() {
   const { orders } = useOrders();
+  const { currentUser } = useAuth();
   const myOrders = orders.filter((o) => o.userEmail === currentUser?.email);
 
   if (myOrders.length === 0) {

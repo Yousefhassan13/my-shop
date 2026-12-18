@@ -3,25 +3,25 @@ import { useProduct } from '../../hooks/useProduct.js';
 import { useState } from 'react';
 // Material UI
 import { Rating } from '@mui/material';
-import type { Product, Review, User } from '../../data/products.js';
+import type { Product, Review } from '../../data/products.js';
 import Spinner from '../../components/Spinner.js';
 import ErrorMessage from '../../components/ErrorMessage.js';
 
 import { formatPrice } from '../../utils/formatPrice.js';
 import { useCart } from '../cart/useCart.js';
+import { useAuth } from '../auth/useAuth.js';
 
 interface ProductDetailProps {
   reviews: Record<number, Review[]>;
-  currentUser: User | null;
   onAddReview: (productId: Product['id'], review: Review) => void;
 }
 
 export default function ProductDetail({
   reviews,
-  currentUser,
   onAddReview,
 }: ProductDetailProps) {
   const { addToCart } = useCart();
+  const { currentUser } = useAuth();
   const { id } = useParams();
   const {
     data: product,

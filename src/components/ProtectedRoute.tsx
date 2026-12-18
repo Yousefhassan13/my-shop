@@ -1,17 +1,14 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import type { User } from '../data/products.js';
+import { useAuth } from '../features/auth/useAuth.js';
 
 interface ProtectedRouteProps {
-  currentUser: User | null;
   children: ReactNode;
 }
 
-export default function ProtectedRoute({
-  currentUser,
-  children,
-}: ProtectedRouteProps) {
+export default function ProtectedRoute({ children }: ProtectedRouteProps) {
   const location = useLocation();
+  const { currentUser } = useAuth();
 
   if (!currentUser) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;

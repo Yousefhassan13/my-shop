@@ -11,24 +11,23 @@ import NotFound from './pages/NotFound.js';
 import type { ShippingInfo } from './data/products.js';
 import Orders from './features/orders/Orders.js';
 import { readStorage, writeStorage } from './utils/storage.js';
-import {
-  ReviewsSchema,
-  UserSchema,
-} from './utils/schemas.js';
+import { ReviewsSchema } from './utils/schemas.js';
 // React Router DOM
 import { Route, Routes } from 'react-router-dom';
 
 // import TypeScript interfaces
-import type { Product, User, Review } from './data/products.js';
+import type { Product, Review } from './data/products.js';
 import { useCart } from './features/cart/useCart.js';
 import Cart from './features/cart/Cart.js';
 import { useOrders } from './features/orders/useOrders.js';
 import { createOrder } from './features/orders/createOrder.js';
+import { useAuth } from './features/auth/useAuth.js';
 
 function App() {
   // state
   const { cartItems: cart, total: cartTotal, clearCart } = useCart();
   const { addOrder } = useOrders();
+  const { currentUser } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [reviews, setReviews] = useState<Record<number, Review[]>>(() =>
@@ -38,18 +37,7 @@ function App() {
   const { data: products = [], isPending, isError, refetch } = useProducts();
 
   const [selectOrder, setSelectOrder] = useState('');
-  const [currentUser, setCurrentUser] = useState<User | null>(() =>
-    readStorage('currentUser', null, UserSchema.nullable())
-  );
   const categories = ['all', ...new Set(products.map((p) => p.category))];
-
-  useEffect(() => {
-    writeStorage(
-      'currentUser',
-      currentUser,
-      UserSchema.nullable()
-    );
-  }, [currentUser]);
 
   useEffect(() => {
     writeStorage('reviews', reviews, ReviewsSchema);
@@ -83,15 +71,6 @@ function App() {
     }));
   }
 
-  // login user
-  function loginUser(user: User) {
-    setCurrentUser(user);
-  }
-  // logout user
-  function logout() {
-    setCurrentUser(null);
-  }
-
   function placeOrder(shipping: ShippingInfo) {
     if (!currentUser) return;
     const order = createOrder({
@@ -107,10 +86,7 @@ function App() {
   }
   return (
     <>
-      <Header
-        currentUser={currentUser}
-        onLogout={logout}
-      />
+      <Header />
       <Routes>
         <Route
           path="/"
@@ -138,7 +114,6 @@ function App() {
           element={
             <ProductDetail
               reviews={reviews}
-              currentUser={currentUser}
               onAddReview={addReview}
             />
           }
@@ -148,11 +123,11 @@ function App() {
           element={<Cart />}
         />
         <Route path="/signup" element={<Signup />} />
-        <Route path="/login" element={<Login onLogin={loginUser} />} />
+        <Route path="/login" element={<Login />} />
         <Route
           path="/checkout"
           element={
-            <ProtectedRoute currentUser={currentUser}>
+            <ProtectedRoute>
               <Checkout onPlaceOrder={placeOrder} />
             </ProtectedRoute>
           }
@@ -160,8 +135,8 @@ function App() {
         <Route
           path="/orders"
           element={
-            <ProtectedRoute currentUser={currentUser}>
-              <Orders currentUser={currentUser} />
+            <ProtectedRoute>
+              <Orders />
             </ProtectedRoute>
           }
         />

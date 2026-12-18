@@ -2,21 +2,14 @@ import { useState, useEffect, useRef } from 'react';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { Link } from 'react-router-dom';
-import type { User } from '../data/products.js';
 import { useCart } from '../features/cart/useCart.js';
+import { useAuth } from '../features/auth/useAuth.js';
 
-interface HeaderProps {
-  currentUser: User | null;
-  onLogout: () => void;
-}
-
-export default function Header({
-  currentUser,
-  onLogout,
-}: HeaderProps) {
+export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { itemCount } = useCart();
+  const { currentUser, logout } = useAuth();
 
   // اقفل القايمة لو دوست بره أو ضغطت Escape
   useEffect(() => {
@@ -92,7 +85,7 @@ export default function Header({
                   <button
                     onClick={() => {
                       setMenuOpen(false);
-                      onLogout();
+                      logout();
                     }}
                     className="flex w-full items-center gap-2 px-4 py-3 text-sm text-red-600 transition hover:bg-red-50"
                   >
