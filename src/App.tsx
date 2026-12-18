@@ -1,6 +1,6 @@
 import { useProducts } from './hooks/useProducts.js';
 import Home from './pages/Home.js';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import Header from './components/Header.js';
 import ProductDetail from './features/products/ProductDetail.js';
 import Signup from './features/auth/Signup.js';
@@ -10,13 +10,10 @@ import ProtectedRoute from './components/ProtectedRoute.js';
 import NotFound from './pages/NotFound.js';
 import type { ShippingInfo } from './data/products.js';
 import Orders from './features/orders/Orders.js';
-import { readStorage, writeStorage } from './utils/storage.js';
-import { ReviewsSchema } from './utils/schemas.js';
 // React Router DOM
 import { Route, Routes } from 'react-router-dom';
 
 // import TypeScript interfaces
-import type { Product, Review } from './data/products.js';
 import { useCart } from './features/cart/useCart.js';
 import Cart from './features/cart/Cart.js';
 import { useOrders } from './features/orders/useOrders.js';
@@ -30,18 +27,11 @@ function App() {
   const { currentUser } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [reviews, setReviews] = useState<Record<number, Review[]>>(() =>
-    readStorage('reviews', {}, ReviewsSchema)
-  );
 
   const { data: products = [], isPending, isError, refetch } = useProducts();
 
   const [selectOrder, setSelectOrder] = useState('');
   const categories = ['all', ...new Set(products.map((p) => p.category))];
-
-  useEffect(() => {
-    writeStorage('reviews', reviews, ReviewsSchema);
-  }, [reviews]);
 
   // Filter and Sort Products
   const visibleProducts = useMemo(() => {
@@ -61,15 +51,6 @@ function App() {
       return [...filtered].sort((a, b) => b.price - a.price);
     return filtered;
   }, [products, selectedCategory, searchTerm, selectOrder]);
-
-  // Add Reviews
-
-  function addReview(productId: Product['id'], review: Review) {
-    setReviews((prev) => ({
-      ...prev,
-      [productId]: [...(prev[productId] ?? []), review],
-    }));
-  }
 
   function placeOrder(shipping: ShippingInfo) {
     if (!currentUser) return;
@@ -111,12 +92,7 @@ function App() {
 
         <Route
           path="/product/:id"
-          element={
-            <ProductDetail
-              reviews={reviews}
-              onAddReview={addReview}
-            />
-          }
+          element={<ProductDetail />}
         />
         <Route
           path="/cart"

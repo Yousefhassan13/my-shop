@@ -3,25 +3,19 @@ import { useProduct } from '../../hooks/useProduct.js';
 import { useState } from 'react';
 // Material UI
 import { Rating } from '@mui/material';
-import type { Product, Review } from '../../data/products.js';
+import type { Review } from '../../data/products.js';
 import Spinner from '../../components/Spinner.js';
 import ErrorMessage from '../../components/ErrorMessage.js';
 
 import { formatPrice } from '../../utils/formatPrice.js';
 import { useCart } from '../cart/useCart.js';
 import { useAuth } from '../auth/useAuth.js';
+import { useReviews } from '../reviews/useReviews.js';
 
-interface ProductDetailProps {
-  reviews: Record<number, Review[]>;
-  onAddReview: (productId: Product['id'], review: Review) => void;
-}
-
-export default function ProductDetail({
-  reviews,
-  onAddReview,
-}: ProductDetailProps) {
+export default function ProductDetail() {
   const { addToCart } = useCart();
   const { currentUser } = useAuth();
+  const { reviews, addReview } = useReviews();
   const { id } = useParams();
   const {
     data: product,
@@ -40,20 +34,32 @@ export default function ProductDetail({
   if (isError) {
     return <ErrorMessage message={queryError.message} onRetry={refetch} />;
   }
+  if (!product) {
+    return <ErrorMessage message="Product not found" onRetry={refetch} />;
+  }
+  const productId = product.id;
 
-  const productReviews = reviews[product.id] ?? [];
+  const productReviews = reviews[productId] ?? [];
   function handleSubmitReview() {
-    if (newComment === '') {
+    if (!newComment.trim()) {
       setError('Please write a comment before submitting');
       return;
     }
+
+    if (newRating === 0) {
+      setError('Please select a rating');
+      return;
+    }
+
     setError('');
+
     const review: Review = {
       name: currentUser?.name ?? 'Guest',
       rating: newRating,
-      comment: newComment,
+      comment: newComment.trim(),
     };
-    onAddReview(product!.id, review);
+
+    addReview(productId, review);
     setNewRating(0);
     setNewComment('');
   }
